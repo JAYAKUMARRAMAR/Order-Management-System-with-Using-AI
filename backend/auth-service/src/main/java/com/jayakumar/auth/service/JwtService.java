@@ -46,7 +46,7 @@ public class JwtService {
 
                 .expiration(expiry)
 
-                .signWith(secretKey)
+                .signWith(secretKey, Jwts.SIG.HS256)
 
                 .compact();
     }

@@ -48,7 +48,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          secret-key: ${JWT_SECRET:my-super-secret-key-for-jwt-authentication-2026}
+          secret-key: ${JWT_SECRET}
 
 
 server:

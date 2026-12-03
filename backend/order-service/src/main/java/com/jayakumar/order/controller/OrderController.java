@@ -5,6 +5,8 @@ import com.jayakumar.order.dto.OrderResponse;
 import com.jayakumar.order.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,29 +24,37 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse createOrder(
+            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody OrderRequest request) {
 
-        return orderService.createOrder(request);
+        return orderService.createOrder(customerId(jwt), request);
     }
 
     @GetMapping
-    public List<OrderResponse> getAllOrders() {
+    public List<OrderResponse> getOrders(
+            @AuthenticationPrincipal Jwt jwt) {
 
-        return orderService.getAllOrders();
+        return orderService.getOrdersByCustomerId(customerId(jwt));
     }
 
     @GetMapping("/{id}")
     public OrderResponse getOrderById(
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long id) {
 
-        return orderService.getOrderById(id);
+        return orderService.getOrderById(customerId(jwt), id);
     }
 
     @PutMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelOrder(
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long id) {
 
-        orderService.cancelOrder(id);
+        orderService.cancelOrder(customerId(jwt), id);
+    }
+
+    private static Long customerId(Jwt jwt) {
+        return ((Number) jwt.getClaim("customerId")).longValue();
     }
 }

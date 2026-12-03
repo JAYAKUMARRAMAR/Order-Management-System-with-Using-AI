@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -22,11 +23,17 @@ public class SecurityConfig {
         public ReactiveJwtDecoder jwtDecoder(
                         @Value("${spring.security.oauth2.resourceserver.jwt.secret-key}") String secret) {
 
+                byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
+                if (secretBytes.length < 32) {
+                        throw new IllegalArgumentException("JWT_SECRET must be at least 32 bytes for HS256");
+                }
                 SecretKey secretKey = new SecretKeySpec(
-                                secret.getBytes(StandardCharsets.UTF_8),
+                                secretBytes,
                                 "HmacSHA256");
 
-                return NimbusReactiveJwtDecoder.withSecretKey(secretKey).build();
+                return NimbusReactiveJwtDecoder.withSecretKey(secretKey)
+                                .macAlgorithm(MacAlgorithm.HS256)
+                                .build();
         }
 
     @Bean

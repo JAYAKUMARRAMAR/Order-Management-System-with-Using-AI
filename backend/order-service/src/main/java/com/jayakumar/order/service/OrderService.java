@@ -7,11 +7,11 @@ import java.util.List;
 
 public interface OrderService {
 
-    OrderResponse createOrder(OrderRequest request);
+    OrderResponse createOrder(Long customerId, OrderRequest request);
 
-    OrderResponse getOrderById(Long id);
+    OrderResponse getOrderById(Long customerId, Long id);
 
-    List<OrderResponse> getAllOrders();
+    List<OrderResponse> getOrdersByCustomerId(Long customerId);
 
-    void cancelOrder(Long id);
+    void cancelOrder(Long customerId, Long id);
 }

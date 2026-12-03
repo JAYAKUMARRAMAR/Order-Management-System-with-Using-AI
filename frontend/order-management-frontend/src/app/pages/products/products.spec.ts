@@ -13,7 +13,7 @@ describe('ProductsComponent', () => {
   beforeEach(async () => {
     createOrder = vi.fn().mockReturnValue(of({
       id: 8,
-      customerId: 1001,
+      customerId: 27,
       status: 'CONFIRMED',
       totalAmount: 1200,
       items: []
@@ -68,7 +68,6 @@ describe('ProductsComponent', () => {
     component.placeOrder();
 
     expect(createOrder).toHaveBeenCalledWith({
-      customerId: 1001,
       items: [{ productId: 5, quantity: 2 }]
     });
     expect(component.successMessage).toBe('Order #8 placed successfully.');

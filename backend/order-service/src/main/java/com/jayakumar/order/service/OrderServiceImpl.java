@@ -38,11 +38,11 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public OrderResponse createOrder(OrderRequest request) {
+    public OrderResponse createOrder(Long customerId, OrderRequest request) {
 
     Order order = new Order();
 
-    order.setCustomerId(request.getCustomerId());
+    order.setCustomerId(customerId);
     order.setStatus(OrderStatus.PENDING);
     order.setCreatedAt(LocalDateTime.now());
 
@@ -109,10 +109,10 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrderResponse getOrderById(Long id) {
+    public OrderResponse getOrderById(Long customerId, Long id) {
 
         Order order =
-                orderRepository.findById(id)
+                orderRepository.findByIdAndCustomerId(id, customerId)
                         .orElseThrow(() ->
                                 new OrderNotFoundException(
                                         "Order not found with id: "
@@ -122,9 +122,9 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<OrderResponse> getAllOrders() {
+    public List<OrderResponse> getOrdersByCustomerId(Long customerId) {
 
-        return orderRepository.findAll()
+        return orderRepository.findAllByCustomerId(customerId)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -132,10 +132,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public void cancelOrder(Long id) {
+    public void cancelOrder(Long customerId, Long id) {
 
         Order order =
-                orderRepository.findById(id)
+                orderRepository.findByIdAndCustomerId(id, customerId)
                         .orElseThrow(() ->
                                 new OrderNotFoundException(
                                         "Order not found with id: "

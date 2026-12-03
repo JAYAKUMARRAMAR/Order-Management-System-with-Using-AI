@@ -25,7 +25,6 @@ export class ProductsComponent implements OnInit {
   ordering = false;
   orderError = '';
   successMessage = '';
-  readonly customerId = 1001;
   readonly fallbackImageUrl =
     'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=960&q=85';
 
@@ -84,7 +83,6 @@ export class ProductsComponent implements OnInit {
     }
 
     const request: CreateOrderRequest = {
-      customerId: this.customerId,
       items: [{
         productId: this.selectedProduct.id,
         quantity: this.quantity
