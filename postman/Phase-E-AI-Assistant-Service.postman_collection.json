@@ -1,0 +1,349 @@
+{
+  "info": {
+    "name": "Phase E - AI Assistant Service",
+    "description": "Manual Postman requests for the AI task endpoint. No requests are run by importing this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{securityUsername}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{securityPassword}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Response content type is JSON\", function () {",
+          "    const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+          "    pm.expect(contentType.toLowerCase()).to.include(\"application/json\");",
+          "});",
+          "",
+          "pm.test(\"Error response does not expose internals\", function () {",
+          "    if (pm.response.code >= 400) {",
+          "        const body = pm.response.text().toLowerCase();",
+          "        [\"java.lang.\", \"\\tat \", \"stacktrace\", \"localhost:11434\", \"private-host\", \"password\", \"credential\"].forEach(function (value) {",
+          "            pm.expect(body).not.to.include(value);",
+          "        });",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Valid AI Task - Markdown",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"summarizer\",\n  \"instructions\": \"Summarize the supplied material in a few concise sentences.\",\n  \"constraints\": \"Do not add facts that are not in the input.\",\n  \"input\": \"The warehouse opened at 9 AM. Deliveries were received until noon.\",\n  \"outputFormat\": \"markdown\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ai/tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response contains task result fields\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.result).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(body.model).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(body.outputFormat).to.eql(\"markdown\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valid AI Task - JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"summarizer\",\n  \"instructions\": \"Return one valid JSON object with a summary string property. Return JSON only.\",\n  \"constraints\": \"Do not add facts that are not in the input.\",\n  \"input\": \"The warehouse opened at 9 AM.\",\n  \"outputFormat\": \"json\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ai/tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response has the expected task structure\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.result).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(body.model).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(body.outputFormat).to.eql(\"json\");",
+              "});",
+              "pm.test(\"Result contains JSON text\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(JSON.parse(body.result)).to.be.an(\"object\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing Required Fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ai/tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Required field errors are returned\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"VALIDATION_FAILED\");",
+              "    [\"role\", \"instructions\", \"input\", \"outputFormat\"].forEach(function (field) {",
+              "        pm.expect(body.fieldErrors).to.have.property(field);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid Field Lengths",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"tooLongRole\", \"r\".repeat(101));",
+              "pm.variables.set(\"tooLongInstructions\", \"i\".repeat(4001));",
+              "pm.variables.set(\"tooLongConstraints\", \"c\".repeat(4001));",
+              "pm.variables.set(\"tooLongInput\", \"x\".repeat(10001));",
+              "pm.variables.set(\"tooLongOutputFormat\", \"f\".repeat(21));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Over-limit fields are identified\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"VALIDATION_FAILED\");",
+              "    [\"role\", \"instructions\", \"constraints\", \"input\", \"outputFormat\"].forEach(function (field) {",
+              "        pm.expect(body.fieldErrors).to.have.property(field);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"{{tooLongRole}}\",\n  \"instructions\": \"{{tooLongInstructions}}\",\n  \"constraints\": \"{{tooLongConstraints}}\",\n  \"input\": \"{{tooLongInput}}\",\n  \"outputFormat\": \"{{tooLongOutputFormat}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ai/tasks"
+      }
+    },
+    {
+      "name": "Malformed JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"role\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ai/tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Malformed body error is returned\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"INVALID_REQUEST_BODY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unsupported Output Format",
+      "description": "Current behavior: AiTaskServiceImpl throws IllegalArgumentException for unsupported formats; GlobalExceptionHandler maps otherwise-unhandled exceptions to HTTP 500 INTERNAL_ERROR.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"summarizer\",\n  \"instructions\": \"Summarize the supplied material.\",\n  \"constraints\": \"Be concise.\",\n  \"input\": \"The warehouse opened at 9 AM.\",\n  \"outputFormat\": \"xml\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ai/tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 500 reflects current exception mapping\", function () {",
+              "    pm.response.to.have.status(500);",
+              "});",
+              "pm.test(\"Generic internal error is returned\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"INTERNAL_ERROR\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ollama Unavailable - Manual Stop and Restore",
+      "description": "Temporarily stop only the Ollama instance you control, send this request once, expect HTTP 503 AI_PROVIDER_UNAVAILABLE, then restart Ollama immediately. See backend/ai-assistant-service/POSTMAN_TESTING.md.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"summarizer\",\n  \"instructions\": \"Summarize the supplied material.\",\n  \"constraints\": \"Be concise.\",\n  \"input\": \"The warehouse opened at 9 AM.\",\n  \"outputFormat\": \"text\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/ai/tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 503 when Ollama is unavailable\", function () {",
+              "    pm.response.to.have.status(503);",
+              "});",
+              "pm.test(\"Provider unavailable error is returned\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.code).to.eql(\"AI_PROVIDER_UNAVAILABLE\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
