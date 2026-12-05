@@ -5,16 +5,11 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
-    "type": "basic",
-    "basic": [
+    "type": "bearer",
+    "bearer": [
       {
-        "key": "username",
-        "value": "{{securityUsername}}",
-        "type": "string"
-      },
-      {
-        "key": "password",
-        "value": "{{securityPassword}}",
+        "key": "token",
+        "value": "{{jwtToken}}",
         "type": "string"
       }
     ]

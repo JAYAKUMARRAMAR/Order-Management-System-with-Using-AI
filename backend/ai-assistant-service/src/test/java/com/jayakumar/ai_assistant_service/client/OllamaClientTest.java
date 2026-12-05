@@ -45,7 +45,9 @@ class OllamaClientTest {
                         {
                           "model": "qwen3:1.7b",
                           "messages": [{"role": "user", "content": "Hello"}],
-                          "stream": false
+                          "stream": false,
+                          "think": false,
+                          "options": {"num_predict": 256}
                         }
                         """))
                 .andRespond(withSuccess("""
@@ -62,6 +64,39 @@ class OllamaClientTest {
         assertEquals("assistant", response.message().role());
         assertEquals("Hello there", response.message().content());
         assertEquals(Boolean.TRUE, response.done());
+        server.verify();
+    }
+
+    @Test
+    void postsConfiguredThinkingAndGenerationOverrides() {
+        RestClient.Builder builder = RestClient.builder().baseUrl(BASE_URL);
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        OllamaProperties configuredProperties = properties();
+        configuredProperties.setThink(true);
+        configuredProperties.setNumPredict(64);
+        OllamaClient client = new OllamaClient(builder.build(), configuredProperties);
+
+        server.expect(requestTo(BASE_URL + "/api/chat"))
+                .andExpect(method(POST))
+                .andExpect(content().json("""
+                        {
+                          "model": "qwen3:1.7b",
+                          "messages": [{"role": "user", "content": "Hello"}],
+                          "stream": false,
+                          "think": true,
+                          "options": {"num_predict": 64}
+                        }
+                        """))
+                .andRespond(withSuccess("""
+                        {
+                          "model": "qwen3:1.7b",
+                          "message": {"role": "assistant", "content": "Hello"},
+                          "done": true
+                        }
+                        """, MediaType.APPLICATION_JSON));
+
+        client.chat(List.of(new OllamaMessage("user", "Hello")));
+
         server.verify();
     }
 

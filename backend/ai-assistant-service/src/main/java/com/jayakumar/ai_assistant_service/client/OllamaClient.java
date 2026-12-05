@@ -29,7 +29,10 @@ public class OllamaClient {
     }
 
     public OllamaChatResponse chat(List<OllamaMessage> messages) {
-        return chat(messages, null, null);
+        return chat(
+                messages,
+                properties.isThink(),
+                new OllamaGenerationOptions(properties.getNumPredict()));
     }
 
     public OllamaChatResponse chat(

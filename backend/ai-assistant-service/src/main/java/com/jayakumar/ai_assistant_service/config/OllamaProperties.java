@@ -10,6 +10,8 @@ public class OllamaProperties {
     private int connectTimeout = 5000;
     private int readTimeout = 240000;
     private int maxPromptLength = 12000;
+    private boolean think = false;
+    private int numPredict = 256;
 
     public String getBaseUrl() {
         return baseUrl;
@@ -49,5 +51,21 @@ public class OllamaProperties {
 
     public void setMaxPromptLength(int maxPromptLength) {
         this.maxPromptLength = maxPromptLength;
+    }
+
+    public boolean isThink() {
+        return think;
+    }
+
+    public void setThink(boolean think) {
+        this.think = think;
+    }
+
+    public int getNumPredict() {
+        return numPredict;
+    }
+
+    public void setNumPredict(int numPredict) {
+        this.numPredict = numPredict;
     }
 }

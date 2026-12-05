@@ -38,6 +38,13 @@ spring:
               uri: ${ORDER_SERVICE_URL:http://localhost:8083}
               predicates:
                 - Path=/api/orders/**
+
+            - id: ai-assistant-service
+              uri: ${AI_ASSISTANT_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/ai/**
+              metadata:
+                response-timeout: 300000
             
             - id: auth-service
               uri: ${AUTH_SERVICE_URL:http://localhost:8090}
