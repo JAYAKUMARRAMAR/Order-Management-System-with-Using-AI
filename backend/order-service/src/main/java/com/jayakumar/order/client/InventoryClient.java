@@ -16,4 +16,10 @@ public interface InventoryClient {
             @PathVariable("productId") Long productId,
             @RequestParam("quantity") int quantity
     );
+
+    @PutMapping("/api/inventory/{productId}/release")
+    InventoryResponse releaseStock(
+            @PathVariable("productId") Long productId,
+            @RequestParam("quantity") int quantity
+    );
 }

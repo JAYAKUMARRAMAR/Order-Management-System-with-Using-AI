@@ -10,7 +10,7 @@ public class QdrantClientException extends RuntimeException {
     }
 
     public QdrantClientException(String message, Throwable cause) {
-        this(message, cause, null, cause != null
+        this(message, cause, null, null, cause != null
                 && (containsCause(cause, java.net.http.HttpTimeoutException.class)
                         || containsCause(cause, java.net.SocketTimeoutException.class)
                         || cause.getMessage() != null

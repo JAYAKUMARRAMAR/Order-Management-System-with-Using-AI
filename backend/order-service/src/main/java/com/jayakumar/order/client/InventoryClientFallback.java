@@ -17,4 +17,14 @@ public class InventoryClientFallback
                 "Inventory Service is currently unavailable"
         );
     }
+
+    @Override
+    public InventoryResponse releaseStock(
+            Long productId,
+            int quantity) {
+
+        throw new DownstreamServiceException(
+                "Inventory Service is currently unavailable"
+        );
+    }
 }

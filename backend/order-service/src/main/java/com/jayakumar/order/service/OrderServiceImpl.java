@@ -141,6 +141,17 @@ public class OrderServiceImpl implements OrderService {
                                         "Order not found with id: "
                                                 + id));
 
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+            return;
+        }
+
+        for (OrderItem orderItem : order.getItems()) {
+            inventoryClient.releaseStock(
+                    orderItem.getProductId(),
+                    orderItem.getQuantity()
+            );
+        }
+
         order.setStatus(OrderStatus.CANCELLED);
 
         orderRepository.save(order);
