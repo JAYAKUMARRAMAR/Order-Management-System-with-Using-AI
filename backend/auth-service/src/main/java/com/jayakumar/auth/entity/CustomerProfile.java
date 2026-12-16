@@ -51,6 +51,9 @@ public class CustomerProfile {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Column(nullable = false, length = 20)
+    private String role = "CUSTOMER";
+
     protected CustomerProfile() {
     }
 
@@ -112,4 +115,8 @@ public class CustomerProfile {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    public String getRole() {
+    return role;
+}
 }

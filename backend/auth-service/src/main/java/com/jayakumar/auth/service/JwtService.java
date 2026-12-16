@@ -28,26 +28,24 @@ public class JwtService {
         this.expiration = expiration;
     }
 
-    public String generateToken(String username, Long customerId) {
-
+    public String generateToken(
+            String username,
+            Long customerId,
+            String role) {
         Date now = new Date();
-
-        Date expiry = new Date(
-                now.getTime() + expiration
-        );
+        Date expiry = new Date(now.getTime() + expiration);
 
         return Jwts.builder()
-
                 .subject(username)
-
                 .claim("customerId", customerId)
-
+                .claim("role", role)
                 .issuedAt(now)
-
                 .expiration(expiry)
-
                 .signWith(secretKey, Jwts.SIG.HS256)
-
                 .compact();
+    }
+
+    public String generateToken(String username, Long customerId) {
+        return generateToken(username, customerId, "CUSTOMER");
     }
 }

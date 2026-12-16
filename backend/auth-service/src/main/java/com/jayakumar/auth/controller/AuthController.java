@@ -98,7 +98,8 @@ public class AuthController {
             return loginFailure();
         }
 
-        String token = jwtService.generateToken(profile.getUsername(), profile.getCustomerId());
+//        String token = jwtService.generateToken(profile.getUsername(), profile.getCustomerId());
+        String token = jwtService.generateToken(profile.getUsername(),profile.getCustomerId(),profile.getRole());
         return ResponseEntity.ok(new LoginResponse(token, profile.getUsername()));
     }
 

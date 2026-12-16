@@ -81,9 +81,24 @@ class ProductMcpToolsTest {
     }
 
     @Test
+    void getProductReturnsRequestedProduct() {
+        ProductResponse product = product(10L);
+        when(productServiceClient.getProductDetails(10L)).thenReturn(product);
+
+        ProductDetailsResponse response = tools.getProduct(10L);
+
+        assertTrue(response.found());
+        assertEquals("Product details retrieved.", response.message());
+        assertEquals(product, response.product());
+        verify(productServiceClient).getProductDetails(10L);
+    }
+
+    @Test
     void invalidProductIdIsRejectedWithoutCallingProductService() {
         assertThrows(IllegalArgumentException.class, () -> tools.getProductDetails(0));
         assertThrows(IllegalArgumentException.class, () -> tools.getProductDetails(-1));
+        assertThrows(IllegalArgumentException.class, () -> tools.getProduct(0));
+        assertThrows(IllegalArgumentException.class, () -> tools.getProduct(-1));
 
         verify(productServiceClient, never())
                 .getProductDetails(org.mockito.ArgumentMatchers.anyLong());
@@ -99,6 +114,33 @@ class ProductMcpToolsTest {
 
         assertFalse(response.found());
         assertEquals("Product not found.", response.message());
+        assertEquals(null, response.product());
+        assertFalse(response.message().contains("private downstream detail"));
+    }
+
+    @Test
+    void getProductReturnsGenericNotFoundResponse() {
+        when(productServiceClient.getProductDetails(999L))
+                .thenThrow(new ProductServiceClient.ProductNotFoundException(
+                        "private downstream detail"));
+
+        ProductDetailsResponse response = tools.getProduct(999L);
+
+        assertFalse(response.found());
+        assertEquals("Product not found.", response.message());
+        assertEquals(null, response.product());
+        assertFalse(response.message().contains("private downstream detail"));
+    }
+
+    @Test
+    void getProductReturnsSafeServiceErrorResponse() {
+        when(productServiceClient.getProductDetails(10L))
+                .thenThrow(new OrderServiceException("private downstream detail"));
+
+        ProductDetailsResponse response = tools.getProduct(10L);
+
+        assertFalse(response.found());
+        assertEquals("Product Service request failed.", response.message());
         assertEquals(null, response.product());
         assertFalse(response.message().contains("private downstream detail"));
     }
@@ -189,6 +231,8 @@ class ProductMcpToolsTest {
         Method getAllProducts = ProductMcpTools.class.getMethod("getAllProducts");
         Method getProductDetails =
                 ProductMcpTools.class.getMethod("getProductDetails", long.class);
+        Method getProduct =
+                ProductMcpTools.class.getMethod("getProduct", long.class);
         Method searchProducts = ProductMcpTools.class.getMethod(
                 "searchProducts",
                 String.class,
@@ -199,11 +243,14 @@ class ProductMcpToolsTest {
 
         assertReadOnly(getAllProducts);
         assertReadOnly(getProductDetails);
+        assertReadOnly(getProduct);
         assertReadOnly(searchProducts);
 
         assertEquals(0, getAllProducts.getParameterCount());
         assertEquals(1, getProductDetails.getParameterCount());
         assertTrue(getProductDetails.getParameters()[0].isAnnotationPresent(McpToolParam.class));
+        assertEquals(1, getProduct.getParameterCount());
+        assertTrue(getProduct.getParameters()[0].isAnnotationPresent(McpToolParam.class));
         assertEquals(5, searchProducts.getParameterCount());
         assertFalse(searchProducts.getParameters()[0].getName().equals("customerId"));
     }

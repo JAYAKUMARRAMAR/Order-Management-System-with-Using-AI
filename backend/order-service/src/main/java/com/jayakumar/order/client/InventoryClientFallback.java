@@ -11,7 +11,8 @@ public class InventoryClientFallback
     @Override
     public InventoryResponse reserveStock(
             Long productId,
-            int quantity) {
+            int quantity,
+            String authorization) {
 
         throw new DownstreamServiceException(
                 "Inventory Service is currently unavailable"

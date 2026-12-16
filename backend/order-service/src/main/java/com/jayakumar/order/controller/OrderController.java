@@ -27,7 +27,13 @@ public class OrderController {
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody OrderRequest request) {
 
-        return orderService.createOrder(customerId(jwt), request);
+        String authorization = "Bearer " + jwt.getTokenValue();
+
+        return orderService.createOrder(
+                customerId(jwt),
+                request,
+                authorization
+        );
     }
 
     @GetMapping

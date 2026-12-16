@@ -130,13 +130,13 @@ class OrderControllerSecurityTest {
 
     @Test
     void createsOrderForJwtCustomerAndIgnoresForgedBodyCustomerId() throws Exception {
-        when(orderService.createOrder(eq(27L), any()))
-                .thenReturn(new OrderResponse(9L, 27L, OrderStatus.CONFIRMED,
-                        BigDecimal.TEN, LocalDateTime.now(), List.of()));
+        String authorization = bearerToken(TEST_SECRET, 27L,
+                Instant.now().minusSeconds(30), Instant.now().plusSeconds(120));
+        when(orderService.createOrder(eq(27L), any(), eq(authorization)))
+                .thenReturn(org.mockito.Mockito.mock(OrderResponse.class));
 
         mockMvc.perform(post("/api/orders")
-                        .header("Authorization", bearerToken(TEST_SECRET, 27L,
-                                Instant.now().minusSeconds(30), Instant.now().plusSeconds(120)))
+                        .header("Authorization", authorization)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -146,7 +146,7 @@ class OrderControllerSecurityTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        verify(orderService).createOrder(eq(27L), any());
+        verify(orderService).createOrder(eq(27L), any(), eq(authorization));
     }
 
     @Test

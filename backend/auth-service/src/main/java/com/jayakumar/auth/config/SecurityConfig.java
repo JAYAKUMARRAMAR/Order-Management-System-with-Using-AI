@@ -44,31 +44,25 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             @Value("${internal.api.token:}") String internalApiToken) throws Exception {
-
         http
-            // REST API என்பதால் CSRF disable
-            .csrf(csrf -> csrf.disable())
-            .cors(cors -> {})
-
-            // Basic Auth / Form Login disable
-            .httpBasic(httpBasic -> httpBasic.disable())
-            .formLogin(formLogin -> formLogin.disable())
-
-            // Authorization rules
-            .authorizeHttpRequests(auth -> auth
-
-                // Internal service endpoints require the service credential.
-                .requestMatchers("/internal/**").hasRole("SERVICE")
-
-                // Authentication APIs public
-                .requestMatchers("/auth/register", "/auth/login", "/auth/verify-email").permitAll()
-
-                // Health check public
-                .requestMatchers("/actuator/health").permitAll()
-
-                // Other APIs
-                .anyRequest().authenticated()
-            );
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> {})
+                .httpBasic(httpBasic -> httpBasic.disable())
+                .formLogin(formLogin -> formLogin.disable())
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(
+                                "/auth/register",
+                                "/auth/login",
+                                "/auth/verify-email")
+                        .permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/actuator/health",
+                                "/actuator/health/**")
+                        .permitAll()
+                        .requestMatchers("/internal/**").hasRole("SERVICE")
+                        .anyRequest().denyAll());
 
         http.addFilterBefore(
                 new InternalServiceAuthenticationFilter(internalApiToken),

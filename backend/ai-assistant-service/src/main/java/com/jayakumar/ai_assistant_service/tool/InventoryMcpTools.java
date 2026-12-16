@@ -57,6 +57,43 @@ public class InventoryMcpTools {
     }
 
     @McpTool(
+            name = "get_inventory",
+            description = "Retrieves inventory details for a product.",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true,
+                    openWorldHint = true))
+    public InventoryStockDetailsResponse getInventory(
+            @McpToolParam(
+                    description = "The positive integer product ID to retrieve.",
+                    required = true) long productId) {
+        requireAuthenticatedJwt();
+        if (productId <= 0) {
+            throw new IllegalArgumentException("productId must be a positive integer.");
+        }
+
+        try {
+            InventoryStockResponse stock =
+                    inventoryServiceClient.getProductStock(productId);
+            return new InventoryStockDetailsResponse(
+                    true,
+                    "Inventory details retrieved.",
+                    stock);
+        } catch (InventoryServiceClient.InventoryNotFoundException exception) {
+            return new InventoryStockDetailsResponse(
+                    false,
+                    "Inventory not found.",
+                    null);
+        } catch (OrderServiceException exception) {
+            return new InventoryStockDetailsResponse(
+                    false,
+                    "Inventory Service request failed.",
+                    null);
+        }
+    }
+
+    @McpTool(
             name = "check_product_availability",
             description = "Checks whether a requested quantity is available for a product.",
             annotations = @McpTool.McpAnnotations(

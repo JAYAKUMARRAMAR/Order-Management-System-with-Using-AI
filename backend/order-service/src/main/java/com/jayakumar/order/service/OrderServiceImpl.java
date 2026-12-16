@@ -38,7 +38,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public OrderResponse createOrder(Long customerId, OrderRequest request) {
+    public OrderResponse createOrder(
+        Long customerId,
+        OrderRequest request,
+        String authorization) {
 
     Order order = new Order();
 
@@ -52,9 +55,10 @@ public class OrderServiceImpl implements OrderService {
 
         // 1. Get real product information
         ProductResponse product =
-                productClient.getProductById(
-                        itemRequest.getProductId()
-                );
+        productClient.getProductById(
+                itemRequest.getProductId(),
+                authorization
+        );
 
         // 2. Get actual product price
         BigDecimal price = product.getPrice();
@@ -62,7 +66,8 @@ public class OrderServiceImpl implements OrderService {
         // 3. Reserve stock
         inventoryClient.reserveStock(
                 itemRequest.getProductId(),
-                itemRequest.getQuantity()
+                itemRequest.getQuantity(),
+                authorization
         );
 
         // 4. Calculate subtotal

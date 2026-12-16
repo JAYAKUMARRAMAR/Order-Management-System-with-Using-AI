@@ -2,7 +2,9 @@ package com.jayakumar.order.service;
 
 import com.jayakumar.order.client.InventoryClient;
 import com.jayakumar.order.client.ProductClient;
+import com.jayakumar.order.dto.OrderItemRequest;
 import com.jayakumar.order.dto.OrderRequest;
+import com.jayakumar.order.dto.ProductResponse;
 import com.jayakumar.order.entity.Order;
 import com.jayakumar.order.entity.OrderItem;
 import com.jayakumar.order.entity.OrderStatus;
@@ -46,15 +48,24 @@ class OrderServiceImplTest {
 
     @Test
     void createOrderUsesAuthenticatedCustomerId() {
+        String authorization = "Bearer test-token";
+        OrderItemRequest item = new OrderItemRequest();
+        item.setProductId(101L);
+        item.setQuantity(2);
         OrderRequest request = new OrderRequest();
-        request.setItems(List.of());
+        request.setItems(List.of(item));
+        ProductResponse product = new ProductResponse();
+        product.setPrice(BigDecimal.valueOf(5));
+        when(productClient.getProductById(101L, authorization)).thenReturn(product);
         when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        orderService.createOrder(27L, request);
+        orderService.createOrder(27L, request, authorization);
 
         ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).save(orderCaptor.capture());
         assertEquals(27L, orderCaptor.getValue().getCustomerId());
+        verify(productClient).getProductById(101L, authorization);
+        verify(inventoryClient).reserveStock(101L, 2, authorization);
     }
 
     @Test

@@ -74,6 +74,36 @@ public class ProductMcpTools {
     }
 
     @McpTool(
+            name = "get_product",
+            description = "Retrieves a product by its ID.",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true,
+                    openWorldHint = true))
+    public ProductDetailsResponse getProduct(
+            @McpToolParam(
+                    description = "The positive integer ID of the product to retrieve.",
+                    required = true) long productId) {
+        requireAuthenticatedJwt();
+        if (productId <= 0) {
+            throw new IllegalArgumentException("productId must be a positive integer.");
+        }
+
+        try {
+            ProductResponse product = productServiceClient.getProductDetails(productId);
+            return new ProductDetailsResponse(true, "Product details retrieved.", product);
+        } catch (ProductServiceClient.ProductNotFoundException exception) {
+            return new ProductDetailsResponse(false, "Product not found.", null);
+        } catch (OrderServiceException exception) {
+            return new ProductDetailsResponse(
+                    false,
+                    "Product Service request failed.",
+                    null);
+        }
+    }
+
+    @McpTool(
             name = "search_products",
             description = "Searches products by name with pagination and sorting.",
             annotations = @McpTool.McpAnnotations(

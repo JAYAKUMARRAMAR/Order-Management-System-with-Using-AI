@@ -1,0 +1,2 @@
+ALTER TABLE customer_profiles
+    ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER';
