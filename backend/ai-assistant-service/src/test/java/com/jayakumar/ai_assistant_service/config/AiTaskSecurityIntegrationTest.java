@@ -10,11 +10,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.jayakumar.ai_assistant_service.dto.AiTaskRequest;
 import com.jayakumar.ai_assistant_service.dto.AiTaskResponse;
+import com.jayakumar.ai_assistant_service.dto.AiAssistantRequest;
+import com.jayakumar.ai_assistant_service.dto.AiAssistantResponse;
+import com.jayakumar.ai_assistant_service.service.AiAssistantService;
 import com.jayakumar.ai_assistant_service.service.AiTaskService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +29,11 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "auth-service.internal-api-token=integration-test-only-token",
+        "spring.security.oauth2.resourceserver.jwt.secret-key="
+                + "ai-assistant-test-signing-key-only-not-for-deployment-2026"
+})
 @AutoConfigureMockMvc
 class AiTaskSecurityIntegrationTest {
 
@@ -45,6 +53,44 @@ class AiTaskSecurityIntegrationTest {
 
     @MockitoBean
     private AiTaskService aiTaskService;
+
+    @MockitoBean
+    private AiAssistantService aiAssistantService;
+
+    @Test
+    void rejectsAssistantRequestsWithoutBearerToken() throws Exception {
+        mockMvc.perform(post("/api/ai/assistant")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"How many orders do I have?"}
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void acceptsAssistantRequestWithValidBearerToken() throws Exception {
+        AiAssistantRequest request =
+                new AiAssistantRequest("How many orders do I have?");
+        when(aiAssistantService.execute(request)).thenReturn(
+                new AiAssistantResponse(
+                        "No orders were returned.",
+                        "qwen3:1.7b",
+                        List.of("get_my_orders"),
+                        List.of("MCP:get_my_orders")));
+
+        mockMvc.perform(post("/api/ai/assistant")
+                        .header("Authorization", "Bearer " + createToken(TEST_SECRET))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"How many orders do I have?"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.answer").value("No orders were returned."))
+                .andExpect(jsonPath("$.toolsUsed[0]").value("get_my_orders"))
+                .andExpect(jsonPath("$.sources[0]").value("MCP:get_my_orders"));
+
+        verify(aiAssistantService).execute(request);
+    }
 
     @Test
     void rejectsRequestsWithoutBearerToken() throws Exception {

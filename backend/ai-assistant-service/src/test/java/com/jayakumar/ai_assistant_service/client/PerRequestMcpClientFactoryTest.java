@@ -61,7 +61,7 @@ class PerRequestMcpClientFactoryTest {
                 "{}",
                 mock(McpTransportContext.class));
 
-        verify(requestBuilder).header(
+        verify(requestBuilder).setHeader(
                 HttpHeaders.AUTHORIZATION,
                 "Bearer current-jwt");
     }

@@ -39,10 +39,11 @@ public class AssistantToolRouter {
         }
 
         if (normalized.contains("my orders")
-                || normalized.matches(".*\\b(?:show|list|get)\\s+(?:my\\s+)?orders\\b.*")) {
+                || normalized.matches(".*\\b(?:show|list|get)\\s+(?:my\\s+)?orders\\b.*")
+                || normalized.matches(".*\\bhow many orders\\b.*")
+                || normalized.matches(".*\\borders\\s+(?:do|did)\\s+i\\s+have\\b.*")) {
             return RoutingResult.tool("get_my_orders");
         }
-
         if (normalized.contains("my profile")
                 || normalized.matches(".*\\b(?:show|view|get)\\b.*\\bprofile\\b.*")) {
             return RoutingResult.tool("get_my_profile");
@@ -92,6 +93,10 @@ public class AssistantToolRouter {
             }
             return RoutingResult.clarification(
                     "Please provide a product name to search.");
+        }
+
+        if (isInventoryPolicyQuestion(normalized)) {
+            return RoutingResult.noTool();
         }
 
         if (isAvailabilityIntent(normalized)) {
@@ -164,6 +169,22 @@ public class AssistantToolRouter {
                 || normalized.contains("product")
                 || normalized.contains("inventory")
                 || normalized.contains("stock"));
+    }
+
+    private static boolean isInventoryPolicyQuestion(String normalized) {
+        boolean inventoryConcept = normalized.contains("inventory")
+                || normalized.contains("stock");
+
+        boolean orderLifecycle = normalized.contains("order")
+                && (normalized.contains("cancel")
+                || normalized.contains("release")
+                || normalized.contains("reserve"));
+
+        boolean lookupIntent = normalized.matches(
+                ".*\\b(?:check|show|get|view|available|availability|quantity)\\b.*")
+                || normalized.contains("how much");
+
+        return inventoryConcept && orderLifecycle && !lookupIntent;
     }
 
     private static boolean isStockIntent(String normalized) {

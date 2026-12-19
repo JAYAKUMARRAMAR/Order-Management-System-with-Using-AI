@@ -1,0 +1,64 @@
+package com.jayakumar.ai_assistant_service.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class AssistantToolRouterTest {
+
+    private final AssistantToolRouter router = new AssistantToolRouter();
+
+    @Test
+    void routesOrderCountQuestionToMyOrders() {
+        AssistantToolRouter.RoutingResult result = router.route(
+                "How many orders do I have? List their order IDs, statuses, and total amounts.");
+
+        assertEquals("get_my_orders", result.toolName().orElseThrow());
+        assertTrue(result.arguments().isEmpty());
+        assertTrue(result.clarificationMessage().isEmpty());
+    }
+
+    @Test
+    void routesOrderDetailsWithPositiveId() {
+        AssistantToolRouter.RoutingResult result =
+                router.route("Show me the complete details of order ID 1.");
+
+        assertEquals("get_order_details", result.toolName().orElseThrow());
+        assertEquals(1L, result.arguments().get("orderId"));
+        assertTrue(result.clarificationMessage().isEmpty());
+    }
+
+    @Test
+    void clarifiesMissingZeroAndNegativeOrderIds() {
+        for (String message : new String[] {
+                "Show me the details of the order",
+                "Show me details of order ID 0",
+                "Show me details of order ID -1"
+        }) {
+            AssistantToolRouter.RoutingResult result = router.route(message);
+
+            assertTrue(result.toolName().isEmpty(), message);
+            assertTrue(result.arguments().isEmpty(), message);
+            assertTrue(result.clarificationMessage().isPresent(), message);
+        }
+    }
+
+    @Test
+    void routesInventoryPolicyQuestionToLlmInsteadOfStockTool() {
+        AssistantToolRouter.RoutingResult result = router.route(
+                "What happens to reserved inventory when an order is cancelled?");
+
+        assertTrue(result.toolName().isEmpty());
+        assertTrue(result.clarificationMessage().isEmpty());
+    }
+
+    @Test
+    void routesExplicitProductInventoryCheckToStockTool() {
+        AssistantToolRouter.RoutingResult result =
+                router.route("Check inventory for product ID 10.");
+
+        assertEquals("get_product_stock", result.toolName().orElseThrow());
+        assertEquals(10L, result.arguments().get("productId"));
+    }
+}
