@@ -110,8 +110,8 @@ class AiAssistantServiceImplTest {
                 });
 
         when(ollamaClient.chat(anyList())).thenReturn(response(
-                "You have two orders: ID 101 is CONFIRMED for â‚¹1250.00, "
-                        + "and ID 102 is PENDING for â‚¹300.50."));
+                "You have two orders: ID 101 is CONFIRMED for Ã¢â€šÂ¹1250.00, "
+                        + "and ID 102 is PENDING for Ã¢â€šÂ¹300.50."));
 
         AiAssistantResponse result =
                 service.execute(new AiAssistantRequest(question));
@@ -206,9 +206,6 @@ class AiAssistantServiceImplTest {
         when(ragRetrievalService.retrieve(question, CUSTOMER_ID))
                 .thenReturn(List.of());
 
-        when(agentPlannerService.plan(question))
-                .thenReturn(List.of());
-
         when(ollamaClient.chat(anyList()))
                 .thenReturn(response(
                         "When an order is cancelled, reserved inventory must be released."));
@@ -219,10 +216,35 @@ class AiAssistantServiceImplTest {
         assertTrue(result.answer().contains("reserved inventory"));
         assertTrue(result.toolsUsed().isEmpty());
 
-        verify(agentPlannerService).plan(question);
+        verify(agentPlannerService, never()).plan(question);
         verifyNoInteractions(mcpToolExecutionService);
     }
 
+    @Test
+    void answersGeneralProductAvailabilityQuestionWithoutMcpPlanning() {
+        String question =
+                "What information does OMS provide about product availability?";
+
+        authenticate(CUSTOMER_ID);
+
+        when(ragRetrievalService.retrieve(question, CUSTOMER_ID))
+                .thenReturn(List.of());
+
+        when(ollamaClient.chat(anyList()))
+                .thenReturn(response(
+                        "OMS provides product availability information "
+                                + "through its inventory management process."));
+
+        AiAssistantResponse result =
+                service.execute(new AiAssistantRequest(question));
+
+        assertTrue(result.answer().contains("product availability"));
+        assertTrue(result.toolsUsed().isEmpty());
+
+        verify(agentPlannerService, never()).plan(question);
+        verifyNoInteractions(mcpToolExecutionService);
+        verify(ollamaClient).chat(anyList());
+    }
     @Test
     void rejectsUnauthenticatedServiceExecutionBeforeRetrievalOrToolCall() {
         assertThrows(

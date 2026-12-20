@@ -61,4 +61,25 @@ class AssistantToolRouterTest {
         assertEquals("get_product_stock", result.toolName().orElseThrow());
         assertEquals(10L, result.arguments().get("productId"));
     }
+
+    @Test
+    void routesGeneralProductAvailabilityQuestionToLlm() {
+        AssistantToolRouter.RoutingResult result = router.route(
+                "What information does OMS provide about product availability?");
+
+        assertTrue(result.toolName().isEmpty());
+        assertTrue(result.arguments().isEmpty());
+        assertTrue(result.clarificationMessage().isEmpty());
+    }
+
+    @Test
+    void routesGeneralInventoryKnowledgeQuestionToLlm() {
+        AssistantToolRouter.RoutingResult result = router.route(
+                "According to my uploaded documents, what information does the "
+                        + "Order Management System provide about order tracking and inventory?");
+
+        assertTrue(result.toolName().isEmpty());
+        assertTrue(result.arguments().isEmpty());
+        assertTrue(result.clarificationMessage().isEmpty());
+    }
 }

@@ -79,7 +79,9 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                 ragRetrievalService.retrieve(request.message(), customerId);
 
         List<AgentToolPlanParser.ToolCall> plannedCalls =
-                agentPlannerService.plan(request.message());
+                routing.toolName().isPresent()
+                        ? agentPlannerService.plan(request.message())
+                        : List.of();
 
         List<String> toolsUsed = new ArrayList<>();
         List<ToolEvidence> toolEvidence = new ArrayList<>();

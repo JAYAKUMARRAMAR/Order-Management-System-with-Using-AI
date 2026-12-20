@@ -188,15 +188,20 @@ public class AssistantToolRouter {
     }
 
     private static boolean isStockIntent(String normalized) {
-        return normalized.contains("stock")
-                || normalized.contains("inventory")
+        return normalized.matches(
+                        ".*\\b(?:check|show|get|view|find|retrieve)\\b.*\\b(?:stock|inventory)\\b.*")
+                || normalized.matches(
+                        ".*\\b(?:stock|inventory)\\b.*\\b(?:for|of)\\s+product\\b.*")
                 || normalized.matches(".*\\bon\\s+hand\\b.*");
     }
 
     private static boolean isAvailabilityIntent(String normalized) {
-        return normalized.contains("availability")
-                || normalized.matches(".*\\bis\\b.*\\bavailable\\b.*")
-                || normalized.matches(".*\\bavailable\\b.*");
+        return normalized.matches(
+                        ".*\\b(?:check|verify|confirm)\\b.*\\b(?:availability|available)\\b.*")
+                || normalized.matches(
+                        ".*\\b(?:availability|available)\\b.*\\b(?:for|of)\\s+product\\b.*")
+                || normalized.matches(
+                        ".*\\bis\\s+(?:the\\s+)?product\\b.*\\bavailable\\b.*");
     }
 
     private static boolean isOrderDetailIntent(String normalized) {
@@ -213,8 +218,11 @@ public class AssistantToolRouter {
             return false;
         }
         return normalized.matches(
-                        ".*\\b(?:details?|information|show|list|get|view|find|retrieve)\\b.*")
-                || normalized.matches("^\\s*product(?:\\s+(?:id|number|#))?\\s*[#:=-]?\\s*\\d+.*");
+                        ".*\\b(?:show|list|get|view|find|retrieve)\\b.*\\bproducts?\\b.*")
+                || normalized.matches(
+                        ".*\\bproduct\\b.*\\b(?:details?|information)\\b.*")
+                || normalized.matches(
+                        "^\\s*product(?:\\s+(?:id|number|#))?\\s*[#:=-]?\\s*\\d+.*");
     }
 
     private static Long extractPositiveLong(String normalized, Pattern pattern) {
