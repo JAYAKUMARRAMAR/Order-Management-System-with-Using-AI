@@ -1,5 +1,6 @@
 package com.jayakumar.ai_assistant_service.client;
 
+import java.time.Duration;
 import java.util.function.Function;
 
 import io.modelcontextprotocol.client.McpClient;
@@ -12,6 +13,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
+import java.time.Duration;
 
 @Component
 public class PerRequestMcpClientFactory {
@@ -32,12 +34,17 @@ public class PerRequestMcpClientFactory {
     }
 
     McpSyncClient buildClient(String jwt) {
-        HttpClientStreamableHttpTransport transport =
-                HttpClientStreamableHttpTransport.builder(baseUrl)
-                        .endpoint("/mcp")
-                        .addHttpRequestCustomizer(requestCustomizer(jwt))
-                        .build();
-        return McpClient.sync(transport).build();
+    HttpClientStreamableHttpTransport transport =
+            HttpClientStreamableHttpTransport.builder(baseUrl)
+                    .endpoint("/mcp")
+                    .connectTimeout(Duration.ofSeconds(10))
+                    .addHttpRequestCustomizer(requestCustomizer(jwt))
+                    .build();
+
+    return McpClient.sync(transport)
+            .requestTimeout(Duration.ofSeconds(60))
+            .initializationTimeout(Duration.ofSeconds(15))
+            .build();
     }
 
     static McpSyncHttpClientRequestCustomizer requestCustomizer(String jwt) {
