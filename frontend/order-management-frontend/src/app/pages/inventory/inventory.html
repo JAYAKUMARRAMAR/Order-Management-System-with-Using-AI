@@ -1,33 +1,40 @@
-<div class="page">
-  <h1>Inventory</h1>
-  <p *ngIf="loading">Loading inventory...</p>
+<div class="page inventory-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Stock overview</p>
+      <h1>Inventory</h1>
+      <p class="page-intro">Review available and reserved product quantities.</p>
+    </div>
+  </header>
 
-  <p class="error" *ngIf="errorMessage">
+  <p class="loading" *ngIf="loading">Loading inventory...</p>
+
+  <p class="error" *ngIf="errorMessage" role="alert">
     {{ errorMessage }}
   </p>
 
-  <table *ngIf="!loading && inventory.length > 0">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Product ID</th>
-        <th>Available Quantity</th>
-        <th>Reserved Quantity</th>
-      </tr>
-    </thead>
+  <div class="table-scroll" *ngIf="!loading && inventory.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product ID</th>
+          <th>Available Quantity</th>
+          <th>Reserved Quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of inventory">
+          <td>{{ item.id }}</td>
+          <td>{{ item.productId }}</td>
+          <td>{{ item.availableQuantity }}</td>
+          <td>{{ item.reservedQuantity }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-    <tbody>
-      <tr *ngFor="let item of inventory">
-        <td> {{ item.id }} </td>
-        <td> {{ item.productId }} </td>
-        <td> {{ item.availableQuantity }} </td>
-        <td> {{ item.reservedQuantity }} </td>
-      </tr>
-    </tbody>
-  </table>
-
-  <p *ngIf="!loading && inventory.length === 0">
+  <p class="empty-state" *ngIf="!loading && inventory.length === 0">
     No inventory found.
   </p>
-
 </div>

@@ -4,6 +4,9 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { LoginRequest } from '../../models/login-request';
 import { LoginResponse } from '../../models/login-response';
+import { RegistrationRequest } from '../../models/registration-request';
+import { RegistrationResponse } from '../../models/registration-response';
+import { EmailVerificationResponse } from '../../models/email-verification-response';
 
 /**
  * AuthService manages user authentication and token storage.
@@ -42,6 +45,20 @@ export class AuthService {
     );
   }
 
+
+  register(request: RegistrationRequest): Observable<RegistrationResponse> {
+    return this.http.post<RegistrationResponse>(
+      `${environment.authUrl}/register`,
+      request
+    );
+  }
+
+  verifyEmail(token: string): Observable<EmailVerificationResponse> {
+    return this.http.get<EmailVerificationResponse>(
+      `${environment.authUrl}/verify-email`,
+      { params: { token } }
+    );
+  }
   logout(): void {
     this.clearToken();
     this.clearUsername();

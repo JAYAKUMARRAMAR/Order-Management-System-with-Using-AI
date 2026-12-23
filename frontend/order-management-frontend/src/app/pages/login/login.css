@@ -90,3 +90,5 @@ button:disabled {
   border-radius: 4px;
   font-size: 14px;
 }
+.register-link { text-align: center; margin-top: 20px; color: var(--muted); }
+.register-link a { color: var(--teal); font-weight: 600; }

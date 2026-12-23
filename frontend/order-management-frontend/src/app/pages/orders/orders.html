@@ -1,37 +1,197 @@
 <div class="page">
-  <h1>Orders with Items</h1>
-  <p *ngIf="loading">
-    Loading orders...
-  </p>
-  <p class="error" *ngIf="errorMessage">
-    {{ errorMessage }}
-  </p>
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Order management</p>
+      <h1>Orders</h1>
+      <p class="page-intro">Review orders, their items, and current status.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="openCreateOrder()">
+      Create Order
+    </button>
+  </header>
 
-  <table *ngIf="!loading && orders.length > 0">
-    <thead>
-      <tr>
-        <th>Item ID</th>
-        <th>Order ID</th>
-        <th>Product ID</th>
-        <th>Quantity</th>
-        <th>Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      <ng-container *ngFor="let order of orders">
-        <tr *ngFor="let item of order.items">
-          <td>{{ item.itemId }}</td>
-          <td>{{ order.id }}</td>
-          <td>{{ item.productId }}</td>
-          <td>{{ item.quantity }}</td>
-          <td>{{ order.status }}</td>
+  <p class="error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+  <p class="success" *ngIf="successMessage" role="status">{{ successMessage }}</p>
+
+  <section class="create-order-panel" *ngIf="createFormOpen" aria-labelledby="create-order-title">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">New order</p>
+        <h2 id="create-order-title">Create Order</h2>
+      </div>
+      <button
+        class="secondary-button"
+        type="button"
+        [disabled]="submittingOrder"
+        (click)="closeCreateOrder()">
+        Close
+      </button>
+    </div>
+
+    <p class="loading" *ngIf="productLoading">Loading products...</p>
+    <p class="error" *ngIf="createErrorMessage" role="alert">{{ createErrorMessage }}</p>
+
+    <div class="order-item-form" *ngIf="!productLoading && products.length > 0">
+      <div class="form-field product-field">
+        <label for="order-product">Product</label>
+        <select
+          id="order-product"
+          name="orderProduct"
+          [(ngModel)]="selectedProductId"
+          [disabled]="submittingOrder">
+          <option [ngValue]="null" disabled>Select a product</option>
+          <option
+            *ngFor="let product of products"
+            [ngValue]="product.id"
+            [disabled]="isProductAdded(product.id)">
+            {{ product.name }} (Product #{{ product.id }})
+          </option>
+        </select>
+      </div>
+      <div class="form-field quantity-field">
+        <label for="order-quantity">Quantity</label>
+        <input
+          id="order-quantity"
+          name="orderQuantity"
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="quantityInput"
+          [disabled]="submittingOrder">
+      </div>
+      <button
+        class="secondary-button add-item-button"
+        type="button"
+        [disabled]="submittingOrder || selectedProductId === null ||
+          !quantityInput || quantityInput < 1 || quantityInput % 1 !== 0"
+        (click)="addDraftItem()">
+        Add Item
+      </button>
+    </div>
+    <p class="empty-state" *ngIf="!productLoading && !createErrorMessage && products.length === 0">
+      No products are available to add.
+    </p>
+
+    <div class="table-scroll draft-table" *ngIf="draftItems.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of draftItems">
+            <td>{{ productName(item.productId) }} <span class="item-id">#{{ item.productId }}</span></td>
+            <td>{{ item.quantity }}</td>
+            <td>
+              <button
+                class="text-button"
+                type="button"
+                [disabled]="submittingOrder"
+                (click)="removeDraftItem(item.productId)">
+                Remove
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="form-actions">
+      <button
+        class="primary-button"
+        type="button"
+        [disabled]="submittingOrder || draftItems.length === 0"
+        (click)="createOrder()">
+        {{ submittingOrder ? 'Creating Order...' : 'Submit Order' }}
+      </button>
+    </div>
+  </section>
+
+  <p class="loading" *ngIf="loading">Loading orders...</p>
+
+  <div class="table-scroll" *ngIf="!loading && orders.length > 0">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Customer ID</th>
+          <th>Items</th>
+          <th>Total Amount</th>
+          <th>Status</th>
+          <th>Actions</th>
         </tr>
-      </ng-container>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders">
+          <td class="order-id">#{{ order.id }}</td>
+          <td>{{ order.customerId }}</td>
+          <td>
+            <div class="order-items">
+              <span class="order-item" *ngFor="let item of order.items">
+                {{ productName(item.productId) }} <span class="item-id">#{{ item.productId }}</span>
+                <span class="item-quantity">× {{ item.quantity }}</span>
+              </span>
+            </div>
+          </td>
+          <td>{{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+          <td><span class="status-badge">{{ order.status }}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="text-button" type="button" (click)="viewOrderDetails(order.id)">
+                View Details
+              </button>
+              <button
+                class="text-button cancel-button"
+                type="button"
+                *ngIf="order.status === 'CONFIRMED'"
+                (click)="cancelOrder(order.id)">
+                Cancel Order
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-  <p *ngIf="!loading && orders.length === 0">
+  <p class="empty-state" *ngIf="!loading && orders.length === 0">
     No orders found.
   </p>
 
+  <section *ngIf="selectedOrder" class="order-details">
+    <div class="panel-heading">
+      <h2>Order Details #{{ selectedOrder.id }}</h2>
+      <button class="secondary-button" type="button" (click)="closeOrderDetails()">
+        Close Details
+      </button>
+    </div>
+    <p>Customer ID: {{ selectedOrder.customerId }}</p>
+    <p>Status: <span class="status-badge">{{ selectedOrder.status }}</span></p>
+    <p>Total Amount: {{ selectedOrder.totalAmount | currency:'INR':'symbol':'1.2-2' }}</p>
+
+    <h3>Order Items</h3>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Product ID</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of selectedOrder.items">
+            <td>{{ item.productId }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.price | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td>{{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
