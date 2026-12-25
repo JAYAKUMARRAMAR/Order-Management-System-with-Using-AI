@@ -9,6 +9,7 @@ import com.jayakumar.inventory.repository.InventoryRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import org.springframework.dao.DuplicateKeyException;
 
 @Service
 public class InventoryServiceImpl implements InventoryService {
@@ -20,23 +21,39 @@ public class InventoryServiceImpl implements InventoryService {
         this.inventoryRepository = inventoryRepository;
     }
 
+
     @Override
     public InventoryResponse createInventory(
-            InventoryRequest request) {
+        InventoryRequest request) {
 
-        Inventory inventory = new Inventory();
+    // Return existing inventory without changing its stock.
+    var existingInventory =
+            inventoryRepository.findByProductId(request.getProductId());
 
-        inventory.setProductId(request.getProductId());
-        inventory.setAvailableQuantity(
-                request.getAvailableQuantity());
-        inventory.setReservedQuantity(
-                request.getReservedQuantity());
-
-        Inventory saved =
-                inventoryRepository.save(inventory);
-
-        return mapToResponse(saved);
+    if (existingInventory.isPresent()) {
+        return mapToResponse(existingInventory.get());
     }
+
+    Inventory inventory = new Inventory();
+
+    inventory.setProductId(request.getProductId());
+    inventory.setAvailableQuantity(request.getAvailableQuantity());
+    inventory.setReservedQuantity(request.getReservedQuantity());
+
+    try {
+        Inventory saved = inventoryRepository.save(inventory);
+        return mapToResponse(saved);
+
+    } catch (DuplicateKeyException exception) {
+
+        // Another request may have created inventory concurrently.
+        Inventory existing =
+                inventoryRepository.findByProductId(request.getProductId())
+                        .orElseThrow(() -> exception);
+
+        return mapToResponse(existing);
+    }
+   }
 
     @Override
     public List<InventoryResponse> getAllInventory() {

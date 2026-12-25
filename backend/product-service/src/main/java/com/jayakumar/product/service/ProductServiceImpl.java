@@ -1,9 +1,12 @@
 package com.jayakumar.product.service;
 
+import com.jayakumar.product.client.InventoryClient;
 import com.jayakumar.product.dto.ProductRequest;
 import com.jayakumar.product.dto.ProductResponse;
 import com.jayakumar.product.entity.Product;
 import com.jayakumar.product.exception.ProductNotFoundException;
+import com.jayakumar.product.exception.InventoryProvisioningException;
+import org.springframework.web.client.RestClientException;
 import com.jayakumar.product.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
@@ -17,9 +20,13 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final InventoryClient inventoryClient;
 
-    public ProductServiceImpl(ProductRepository productRepository) {
+    public ProductServiceImpl(
+            ProductRepository productRepository,
+            InventoryClient inventoryClient) {
         this.productRepository = productRepository;
+        this.inventoryClient = inventoryClient;
     }
 
     @Override
@@ -33,6 +40,12 @@ public class ProductServiceImpl implements ProductService {
         product.setCategory(request.getCategory());
 
         Product savedProduct = productRepository.save(product);
+
+        try {
+            inventoryClient.createInventory(savedProduct.getId());
+        } catch (RestClientException ex) {
+            throw new InventoryProvisioningException(savedProduct.getId(), ex);
+        }
 
         return mapToResponse(savedProduct);
     }
