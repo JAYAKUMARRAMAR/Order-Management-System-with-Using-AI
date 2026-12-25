@@ -20,6 +20,24 @@ class AssistantToolRouterTest {
     }
 
     @Test
+    void routesRecentOrdersToMyOrders() {
+    for (String message : new String[] {
+            "Show my recent orders",
+            "List my latest orders",
+            "Show my previous orders",
+            "Show my recent 5 orders with their order ID, status, total amount, and created date. Display the newest order first.",
+            "Display my last 5 orders"
+    }) {
+        AssistantToolRouter.RoutingResult result = router.route(message);
+
+        assertEquals("get_my_orders", result.toolName().orElseThrow(), message);
+        assertTrue(result.arguments().isEmpty(), message);
+        assertTrue(result.clarificationMessage().isEmpty(), message);
+        }
+    }
+
+
+    @Test
     void routesOrderDetailsWithPositiveId() {
         AssistantToolRouter.RoutingResult result =
                 router.route("Show me the complete details of order ID 1.");
@@ -81,5 +99,41 @@ class AssistantToolRouterTest {
         assertTrue(result.toolName().isEmpty());
         assertTrue(result.arguments().isEmpty());
         assertTrue(result.clarificationMessage().isEmpty());
+    }
+
+    @Test
+    void routesAvailableProductsQuestionToGetAllProducts() {
+        AssistantToolRouter.RoutingResult result =
+                router.route("What products are available?");
+
+        assertEquals("get_all_products", result.toolName().orElseThrow());
+    }
+
+    @Test
+    void routesStockAvailabilityWithoutQuantityToStockTool() {
+        AssistantToolRouter.RoutingResult result =
+                router.route("Check stock availability of product 1.");
+
+        assertEquals("get_product_stock", result.toolName().orElseThrow());
+        assertEquals(1L, result.arguments().get("productId"));
+    }
+
+    @Test
+    void routesQuantityBasedAvailabilityToAvailabilityTool() {
+        AssistantToolRouter.RoutingResult result =
+                router.route("Check availability of 5 units for product 1.");
+
+        assertEquals("check_product_availability", result.toolName().orElseThrow());
+        assertEquals(1L, result.arguments().get("productId"));
+        assertEquals(5, result.arguments().get("quantity"));
+    }
+
+    @Test
+    void routesExactOrderDetailsPromptToOrderDetailsTool() {
+        AssistantToolRouter.RoutingResult result =
+                router.route("Show order 4 details.");
+
+        assertEquals("get_order_details", result.toolName().orElseThrow());
+        assertEquals(4L, result.arguments().get("orderId"));
     }
 }

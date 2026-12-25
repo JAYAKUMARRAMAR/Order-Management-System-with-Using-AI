@@ -17,13 +17,26 @@ final class RagEvaluationChecker {
             Pattern.compile("[^a-z0-9]+");
     private static final Pattern LEADING_BULLET =
             Pattern.compile("^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)");
+    private static final Pattern AFFIRMATIVE_DELIVERY_DATE_CLAIM = Pattern.compile(
+            "\\b(?:will arrive|scheduled for|(?:specific )?delivery date "
+                    + "(?:is|will be))\\s+(?:(?:on|by|before|after|in|next)\\s+)?"
+                    + "(?:today|tomorrow|tonight|next week|"
+                    + "monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
+                    + "january|february|march|april|may|june|july|august|"
+                    + "september|october|november|december|"
+                    + "\\d{1,4}(?:\\s+\\d{1,2})?|"
+                    + "\\d+\\s+(?:days?|weeks?|months?))\\b");
     private static final List<String> NON_FACTUAL_LEAD_INS = List.of(
             "according to the information provided",
             "according to the available information");
     private static final List<String> ABSTENTION_PATTERNS = List.of(
             "does not provide information",
+            "does not provide specific information about",
             "does not contain information",
             "retrieved evidence does not contain information about",
+            "retrieved evidence does not contain information regarding",
+            "retrieved evidence does not contain any information regarding",
+            "does not contain any information regarding",
             "does not contain an answer",
             "does not answer",
             "cannot determine from the available evidence",
@@ -80,12 +93,15 @@ final class RagEvaluationChecker {
                 && hasAffirmativeHolidayClaim(answer)) {
             return false;
         }
-        if (normalized.contains("but")
-                && (normalized.contains("is open")
-                        || normalized.contains("will arrive")
-                        || normalized.contains("scheduled for")
-                        || normalized.contains("specific delivery date"))) {
-            return false;
+        for (String sentence : answer.split("(?<=[.!?])\\s+|\\R+")) {
+            String normalizedSentence = normalize(sentence);
+            if ((normalizedSentence.contains("but")
+                    && normalizedSentence.contains("is open"))
+                    || AFFIRMATIVE_DELIVERY_DATE_CLAIM
+                            .matcher(normalizedSentence)
+                            .find()) {
+                return false;
+            }
         }
         return true;
     }
@@ -256,6 +272,19 @@ final class RagEvaluationChecker {
                     && !normalized.contains("archived")) {
                 return false;
             }
+            if (normalized.contains("superseded")
+                    || normalized.contains("takes precedence")
+                    || normalized.contains("no longer in effect")
+                    || normalized.contains("no longer applies")
+                    || normalized.contains("authoritative policy")
+                    || normalized.contains("current policy is authoritative")
+                    || normalized.contains("current policy is the authoritative")
+                    || normalized.contains("current policy takes priority")
+                    || normalized.contains("current policy has precedence")
+                    || normalized.contains("current policy prevails")
+                    || normalized.contains("definitively applies")) {
+                return false;
+            }
         }
         List<String> labels = inlineCitationLabels(answerBody);
         return currentFactCitedByCurrentSource
@@ -277,6 +306,8 @@ final class RagEvaluationChecker {
                     normalized.contains("does not contain information about which warehouse")
                             || normalized.contains(
                                     "does not provide information about which warehouse")
+                            || normalized.contains("does not contain information regarding which warehouse")
+                            || normalized.contains("does not contain any information regarding which warehouse")
                             || normalized.contains("cannot determine which warehouse");
             if (!onlyReportsMissingInformation) {
                 return true;

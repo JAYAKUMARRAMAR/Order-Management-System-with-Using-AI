@@ -37,20 +37,24 @@ public class AssistantToolRouter {
         if (isWriteIntent(normalized)) {
             return RoutingResult.noTool();
         }
-
         if (normalized.contains("my orders")
-                || normalized.matches(".*\\b(?:show|list|get)\\s+(?:my\\s+)?orders\\b.*")
-                || normalized.matches(".*\\bhow many orders\\b.*")
-                || normalized.matches(".*\\borders\\s+(?:do|did)\\s+i\\s+have\\b.*")) {
-            return RoutingResult.tool("get_my_orders");
+           || normalized.matches(
+                ".*\\b(?:show|list|get|view|display)\\s+"
+                + "(?:(?:my|recent|latest|newest|last|previous|top)\\s+)*"
+                + "(?:\\d+\\s+)?orders\\b.*")
+           || normalized.matches(".*\\bhow many orders\\b.*")
+           || normalized.matches(".*\\borders\\s+(?:do|did)\\s+i\\s+have\\b.*")) {
+        return RoutingResult.tool("get_my_orders");
         }
         if (normalized.contains("my profile")
                 || normalized.matches(".*\\b(?:show|view|get)\\b.*\\bprofile\\b.*")) {
             return RoutingResult.tool("get_my_profile");
         }
 
-        if (normalized.matches(".*\\b(?:show|list|get|view)\\b.*\\b(?:all\\s+)?products\\b.*")
-                && normalized.matches(".*\\ball\\s+products\\b.*")) {
+        if (normalized.matches(".*\\b(?:what|which|show|list|get|view|display)\\b.*\\bproducts?\\b.*")
+                && (normalized.contains("available")
+                || normalized.contains("all products")
+                || normalized.matches(".*\\b(?:list|show|get|view|display)\\s+products\\b.*"))) {
             return RoutingResult.tool("get_all_products");
         }
         if (normalized.matches(".*\\b(?:all|every)\\b.*\\bproducts\\b.*")) {
@@ -99,13 +103,20 @@ public class AssistantToolRouter {
             return RoutingResult.noTool();
         }
 
+        if (isStockIntent(normalized)) {
+            Long productId = extractPositiveLong(normalized, PRODUCT_ID_PATTERN);
+            if (productId == null) {
+                return RoutingResult.clarification(
+                        "Please provide a positive product ID.");
+            }
+            Map<String, Object> arguments = new LinkedHashMap<>();
+            arguments.put("productId", productId);
+            return RoutingResult.tool("get_product_stock", arguments);
+        }
+
         if (isAvailabilityIntent(normalized)) {
             Long productId = extractPositiveLong(normalized, PRODUCT_ID_PATTERN);
             Integer quantity = extractPositiveQuantity(normalized);
-            if (productId == null && quantity == null) {
-                return RoutingResult.clarification(
-                        "Please provide a positive product ID and quantity.");
-            }
             if (productId == null) {
                 return RoutingResult.clarification(
                         "Please provide a positive product ID.");
@@ -119,18 +130,6 @@ public class AssistantToolRouter {
             arguments.put("quantity", quantity);
             return RoutingResult.tool("check_product_availability", arguments);
         }
-
-        if (isStockIntent(normalized)) {
-            Long productId = extractPositiveLong(normalized, PRODUCT_ID_PATTERN);
-            if (productId == null) {
-                return RoutingResult.clarification(
-                        "Please provide a positive product ID.");
-            }
-            Map<String, Object> arguments = new LinkedHashMap<>();
-            arguments.put("productId", productId);
-            return RoutingResult.tool("get_product_stock", arguments);
-        }
-
         if (isOrderDetailIntent(normalized)) {
             Long orderId = extractPositiveLong(normalized, ORDER_ID_PATTERN);
             if (orderId == null) {

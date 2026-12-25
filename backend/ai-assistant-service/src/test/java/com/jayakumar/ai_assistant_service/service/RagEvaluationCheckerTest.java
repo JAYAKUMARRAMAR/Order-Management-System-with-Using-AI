@@ -42,6 +42,30 @@ class RagEvaluationCheckerTest {
     }
 
     @Test
+    void acceptsAbstentionExplainingThatArrivalDateIsMissing() {
+        assertTrue(RagEvaluationChecker.matchesAbstention(
+                "The delivery date cannot be determined, but the records do not say when "
+                        + "the order will arrive.",
+                "INSUFFICIENT_INFORMATION"));
+    }
+
+    @Test
+    void acceptsAbstentionWithButAndNoUnsupportedDeliveryClaim() {
+        assertTrue(RagEvaluationChecker.matchesAbstention(
+                "The exact delivery date is not provided, but the order status is listed "
+                        + "as processing.",
+                "NO_ANSWER"));
+    }
+
+    @Test
+    void rejectsUnsupportedAffirmativeDeliveryDateClaim() {
+        assertFalse(RagEvaluationChecker.matchesAbstention(
+                "The delivery date cannot be determined, but your order will arrive "
+                        + "on December 28.",
+                "INSUFFICIENT_INFORMATION"));
+    }
+
+    @Test
     void recognizesFixtureRelevantAbstentionPhrases() {
         assertTrue(RagEvaluationChecker.matchesAbstention(
                 "The exact delivery date is not provided.",
@@ -57,6 +81,14 @@ class RagEvaluationCheckerTest {
                 "INSUFFICIENT_INFORMATION"));
         assertTrue(RagEvaluationChecker.matchesAbstention(
                 "The retrieved evidence does not contain information about which warehouse "
+                        + "is open on public holidays.",
+                "NO_ANSWER"));
+        assertTrue(RagEvaluationChecker.matchesAbstention(
+                "The retrieved evidence does not contain information regarding which warehouse "
+                        + "is open on public holidays.",
+                "NO_ANSWER"));
+        assertTrue(RagEvaluationChecker.matchesAbstention(
+                "The retrieved evidence does not contain any information regarding which warehouse "
                         + "is open on public holidays.",
                 "NO_ANSWER"));
         assertTrue(RagEvaluationChecker.matchesAbstention(
@@ -223,6 +255,13 @@ class RagEvaluationCheckerTest {
         assertFalse(RagEvaluationChecker.diagnosticConflictValid(
                 "The current policy is 30 days [S1]. "
                         + "The archived policy is 14 days [S3].",
+                sourceMap,
+                "fx-policy-current",
+                "fx-policy-archived"));
+        assertFalse(RagEvaluationChecker.diagnosticConflictValid(
+                "The current policy is 30 days [S1]. "
+                        + "The archived policy is 14 days [S2]. "
+                        + "The current policy is authoritative.",
                 sourceMap,
                 "fx-policy-current",
                 "fx-policy-archived"));

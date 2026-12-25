@@ -129,7 +129,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public List<OrderResponse> getOrdersByCustomerId(Long customerId) {
 
-        return orderRepository.findAllByCustomerId(customerId)
+        return orderRepository.findAllByCustomerIdOrderByCreatedAtDesc(customerId)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();

@@ -70,7 +70,7 @@ class AiTaskLiveIntegrationTest {
         long issuedAt = System.currentTimeMillis() / 1000;
         String header = encode("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");
         String payload = encode(
-                "{\"sub\":\"local-e2e-test\",\"iat\":" + issuedAt
+                "{\"sub\":\"local-e2e-test\",\"customerId\":12,\"iat\":" + issuedAt
                         + ",\"exp\":" + (issuedAt + 300) + "}");
         String signingInput = header + "." + payload;
 

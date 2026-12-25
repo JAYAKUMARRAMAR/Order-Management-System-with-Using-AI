@@ -145,9 +145,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<AiTaskErrorResponse> handleUnexpectedException(Exception exception) {
-        LOGGER.error(
-                "Unexpected exception handling AI task request: {}",
-                exception.getClass().getName());
+        LOGGER.error("Unexpected exception handling AI task request", exception);
         return error(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "INTERNAL_ERROR",

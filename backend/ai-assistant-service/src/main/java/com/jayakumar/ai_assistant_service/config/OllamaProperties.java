@@ -12,69 +12,33 @@ public class OllamaProperties {
     private int readTimeout = 240000;
     private int maxPromptLength = 12000;
     private boolean think = false;
-    private int numPredict = 256;
+    private int numPredict = 32;
+    private int numCtx = 1024;
 
-    public String getBaseUrl() {
-        return baseUrl;
-    }
+    public String getBaseUrl() { return baseUrl; }
+    public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
 
-    public void setBaseUrl(String baseUrl) {
-        this.baseUrl = baseUrl;
-    }
+    public String getModel() { return model; }
+    public void setModel(String model) { this.model = model; }
 
-    public String getModel() {
-        return model;
-    }
+    public String getEmbeddingModel() { return embeddingModel; }
+    public void setEmbeddingModel(String embeddingModel) { this.embeddingModel = embeddingModel; }
 
-    public void setModel(String model) {
-        this.model = model;
-    }
+    public int getConnectTimeout() { return connectTimeout; }
+    public void setConnectTimeout(int connectTimeout) { this.connectTimeout = connectTimeout; }
 
-    public String getEmbeddingModel() {
-        return embeddingModel;
-    }
+    public int getReadTimeout() { return readTimeout; }
+    public void setReadTimeout(int readTimeout) { this.readTimeout = readTimeout; }
 
-    public void setEmbeddingModel(String embeddingModel) {
-        this.embeddingModel = embeddingModel;
-    }
+    public int getMaxPromptLength() { return maxPromptLength; }
+    public void setMaxPromptLength(int maxPromptLength) { this.maxPromptLength = maxPromptLength; }
 
-    public int getConnectTimeout() {
-        return connectTimeout;
-    }
+    public boolean isThink() { return think; }
+    public void setThink(boolean think) { this.think = think; }
 
-    public void setConnectTimeout(int connectTimeout) {
-        this.connectTimeout = connectTimeout;
-    }
+    public int getNumPredict() { return numPredict; }
+    public void setNumPredict(int numPredict) { this.numPredict = numPredict; }
 
-    public int getReadTimeout() {
-        return readTimeout;
-    }
-
-    public void setReadTimeout(int readTimeout) {
-        this.readTimeout = readTimeout;
-    }
-
-    public int getMaxPromptLength() {
-        return maxPromptLength;
-    }
-
-    public void setMaxPromptLength(int maxPromptLength) {
-        this.maxPromptLength = maxPromptLength;
-    }
-
-    public boolean isThink() {
-        return think;
-    }
-
-    public void setThink(boolean think) {
-        this.think = think;
-    }
-
-    public int getNumPredict() {
-        return numPredict;
-    }
-
-    public void setNumPredict(int numPredict) {
-        this.numPredict = numPredict;
-    }
+    public int getNumCtx() { return numCtx; }
+    public void setNumCtx(int numCtx) { this.numCtx = numCtx; }
 }

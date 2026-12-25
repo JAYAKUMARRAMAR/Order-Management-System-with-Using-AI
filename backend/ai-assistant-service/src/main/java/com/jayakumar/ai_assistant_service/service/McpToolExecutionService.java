@@ -15,10 +15,14 @@ import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class McpToolExecutionService {
 
+    private static final Logger log =
+        LoggerFactory.getLogger(McpToolExecutionService.class);
     private static final Set<String> ALLOWED_TOOL_NAMES = Set.of(
             "mcp_health",
             "get_my_profile",
@@ -49,8 +53,10 @@ public class McpToolExecutionService {
         try {
             return mcpClientFactory.execute(McpToolExecutionService::listAllTools);
         } catch (RuntimeException exception) {
-            throw new IllegalStateException("MCP tools list failed.");
+            log.error("MCP tools list failed", exception);
+            throw new IllegalStateException("MCP tools list failed.", exception);
         }
+
     }
 
     public McpSchema.CallToolResult executeTool(
@@ -77,7 +83,8 @@ public class McpToolExecutionService {
         } catch (ToolInputException exception) {
             throw exception;
         } catch (RuntimeException exception) {
-            throw new IllegalStateException("MCP tool execution failed.");
+            log.error("MCP tool execution failed: tool={}", toolName, exception);
+            throw new IllegalStateException("MCP tool execution failed.", exception);
         }
     }
 

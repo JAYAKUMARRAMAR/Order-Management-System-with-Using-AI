@@ -33,14 +33,14 @@ class OllamaChatDtoTest {
                 List.of(new OllamaMessage("user", "Reply exactly")),
                 false,
                 false,
-                new OllamaGenerationOptions(32));
+                new OllamaGenerationOptions(32, 1024));
 
         String json = jsonMapper.writeValueAsString(request);
 
         assertEquals(
                 "{\"model\":\"qwen3:1.7b\",\"messages\":[{\"role\":\"user\","
                         + "\"content\":\"Reply exactly\"}],\"stream\":false,"
-                        + "\"think\":false,\"options\":{\"num_predict\":32}}",
+                        + "\"think\":false,\"options\":{\"num_predict\":32,\"num_ctx\":1024}}",
                 json);
     }
 

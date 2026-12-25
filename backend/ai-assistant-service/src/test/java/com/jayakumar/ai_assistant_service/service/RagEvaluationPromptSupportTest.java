@@ -25,16 +25,32 @@ class RagEvaluationPromptSupportTest {
         assertTrue(constraints.contains("exact retrieved source label"));
         assertTrue(constraints.contains("A source list at the end is not sufficient"));
         assertTrue(constraints.contains("Never invent a citation label"));
+        assertTrue(constraints.contains("do not include unrelated facts"));
+        assertTrue(constraints.contains("Every factual sentence"));
+        assertTrue(constraints.contains("in that same sentence"));
+        assertTrue(constraints.contains("immediately after the factual claim"));
+        assertTrue(constraints.contains(
+                "Never put citations in a separate follow-up sentence"));
     }
 
     @Test
-    void doesNotAddCitationInstructionsToOtherBehaviors() {
-        assertNull(RagEvaluationPromptSupport.forBehavior("NO_ANSWER"));
-        assertNull(RagEvaluationPromptSupport.forBehavior(
-                "INSUFFICIENT_INFORMATION"));
-        assertFalse(RagEvaluationPromptSupport.forBehavior(
-                        "NO_ANSWER")
-                != null);
+    void addsExplicitAbstentionInstructionsWithoutCitationRequirement() {
+        String noAnswer = RagEvaluationPromptSupport.forBehavior("NO_ANSWER");
+        String insufficient = RagEvaluationPromptSupport.forBehavior(
+                "INSUFFICIENT_INFORMATION");
+
+        assertNotNull(noAnswer);
+        assertTrue(noAnswer.contains(
+                "The retrieved evidence does not contain information about"));
+        assertTrue(noAnswer.contains("Do not guess"));
+        assertFalse(noAnswer.contains("citation label"));
+
+        assertNotNull(insufficient);
+        assertTrue(insufficient.contains("what information is missing"));
+        assertTrue(insufficient.contains("cannot be determined"));
+        assertTrue(insufficient.contains("Do not guess"));
+        assertTrue(insufficient.contains("Do not infer or invent missing dates or details"));
+        assertFalse(insufficient.contains("citation label"));
     }
 
     @Test
@@ -52,16 +68,24 @@ class RagEvaluationPromptSupportTest {
     }
 
     @Test
-    void requiresCurrent30DayAndArchived14DayComparison() {
+    void comparesPolicyLabelsWithoutInferringAuthorityOrPrecedence() {
         String constraints =
                 RagEvaluationPromptSupport.forDiagnosticConflictOnly();
 
-        assertTrue(constraints.contains("current policy as 30 days"));
-        assertTrue(constraints.contains("archived policy as 14 days"));
-        assertTrue(constraints.contains("which policy is current"));
-        assertTrue(constraints.contains("which is archived"));
-        assertTrue(constraints.contains("Do not present archived information as current"));
-        assertTrue(constraints.contains("actual retrieved source labels"));
+        assertTrue(constraints.contains("current-labelled document states"));
+        assertTrue(constraints.contains("30 days"));
+        assertTrue(constraints.contains("archived-labelled document states"));
+        assertTrue(constraints.contains("14 days"));
+        assertTrue(constraints.contains("scenario metadata"));
+        assertTrue(constraints.contains("Do not infer legal precedence"));
+        assertTrue(constraints.contains("Present each policy statement separately"));
+        assertTrue(constraints.contains(
+                "citation immediately after that statement in the same sentence"));
+        assertTrue(constraints.contains(
+                "supplied evidence alone does not establish which policy is authoritative"));
+        assertTrue(constraints.contains("Never conclude or imply that one version takes precedence"));
+        assertTrue(constraints.contains("Do not claim that an archived policy is no longer in effect"));
+        assertTrue(constraints.contains("actual retrieved source label"));
     }
 
     @Test
@@ -73,9 +97,9 @@ class RagEvaluationPromptSupportTest {
 
         assertTrue(citationConstraints.contains("Use only labels that are"));
         assertTrue(citationConstraints.contains("Never invent a citation label"));
-        assertTrue(diagnosticConstraints.contains("actual retrieved source labels"));
+        assertTrue(diagnosticConstraints.contains("actual retrieved source label"));
         assertTrue(diagnosticConstraints.toLowerCase(java.util.Locale.ROOT)
-                .contains("never invent a label"));
+                .contains("never invent citation labels"));
         assertFalse(citationConstraints.matches(".*\\[S\\d+].*"));
         assertFalse(diagnosticConstraints.matches(".*\\[S\\d+].*"));
     }
@@ -84,7 +108,6 @@ class RagEvaluationPromptSupportTest {
     void leavesOrdinaryBehaviorAndJsonModeOutOfTheHelper() {
         assertNull(RagEvaluationPromptSupport.forBehavior(null));
         assertNull(RagEvaluationPromptSupport.forBehavior("UNSUPPORTED"));
-        assertNull(RagEvaluationPromptSupport.forBehavior("NO_ANSWER"));
     }
 
     @Test

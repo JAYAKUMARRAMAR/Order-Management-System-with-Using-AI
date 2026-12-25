@@ -47,7 +47,7 @@ class OllamaClientTest {
                           "messages": [{"role": "user", "content": "Hello"}],
                           "stream": false,
                           "think": false,
-                          "options": {"num_predict": 256}
+                          "options": {"num_predict": 32,"num_ctx": 1024}
                         }
                         """))
                 .andRespond(withSuccess("""
@@ -140,7 +140,7 @@ class OllamaClientTest {
         client.chat(
                 List.of(new OllamaMessage("user", "Hello")),
                 false,
-                new OllamaGenerationOptions(32));
+                new OllamaGenerationOptions(32, 1024));
 
         server.verify();
     }

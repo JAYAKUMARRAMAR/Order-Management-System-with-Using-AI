@@ -70,11 +70,11 @@ class OrderServiceImplTest {
 
     @Test
     void orderListingIsScopedToAuthenticatedCustomer() {
-        when(orderRepository.findAllByCustomerId(27L)).thenReturn(List.of());
+        when(orderRepository.findAllByCustomerIdOrderByCreatedAtDesc(27L)).thenReturn(List.of());
 
         assertEquals(List.of(), orderService.getOrdersByCustomerId(27L));
 
-        verify(orderRepository).findAllByCustomerId(27L);
+        verify(orderRepository).findAllByCustomerIdOrderByCreatedAtDesc(27L);
         verify(orderRepository, never()).findAll();
     }
 

@@ -21,7 +21,8 @@ class OllamaPropertiesTest {
 
         assertEquals("nomic-embed-text", properties.getEmbeddingModel());
         assertFalse(properties.isThink());
-        assertEquals(256, properties.getNumPredict());
+        assertEquals(1024, properties.getNumCtx());
+        assertEquals(32, properties.getNumPredict());
         assertEquals(5000, properties.getConnectTimeout());
         assertEquals(240000, properties.getReadTimeout());
     }

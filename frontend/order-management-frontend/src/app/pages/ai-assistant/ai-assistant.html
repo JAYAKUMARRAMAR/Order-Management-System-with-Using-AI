@@ -1,0 +1,97 @@
+<section class="ai-page">
+  <div class="ai-header">
+    <div>
+      <p class="eyebrow">INTELLIGENT ORDER MANAGEMENT</p>
+      <h1>AI Assistant</h1>
+      <p class="subtitle">Ask questions about your orders, products and inventory.</p>
+    </div>
+    <button
+      type="button"
+      class="clear-button"
+      (click)="clearConversation()"
+      [disabled]="messages.length === 0 || loading">
+      Clear Chat
+    </button>
+  </div>
+
+  <div class="chat-panel">
+    <div class="welcome" *ngIf="messages.length === 0">
+      <div class="assistant-icon">AI</div>
+      <h2>How can I help you today?</h2>
+      <p>Ask me about your Order Management System.</p>
+
+      <div class="suggestions">
+        <button type="button"
+          (click)="usePrompt('Show my recent orders with their status.')">
+          Show my recent orders
+        </button>
+        <button type="button"
+          (click)="usePrompt('What products are available?')">
+          Search available products
+        </button>
+        <button type="button"
+          (click)="usePrompt('Check the stock availability of product 1.')">
+          Check product stock
+        </button>
+      </div>
+    </div>
+
+    <div class="messages" *ngIf="messages.length > 0">
+      <article
+        *ngFor="let item of messages; let i = index"
+        class="message"
+        [class.user-message]="item.role === 'user'"
+        [class.ai-message]="item.role === 'assistant'">
+
+        <div class="message-label">
+          {{ item.role === 'user' ? 'You' : 'AI Assistant' }}
+        </div>
+
+        <div class="message-content">{{ item.content }}</div>
+
+        <div class="response-meta" *ngIf="item.role === 'assistant'">
+          <span *ngIf="item.model">Model: {{ item.model }}</span>
+
+          <div *ngIf="item.toolsUsed?.length">
+            <strong>Tools used:</strong>
+            {{ (item.toolsUsed ?? []).join(', ') }}
+          </div>
+
+          <div *ngIf="item.sources?.length">
+            <strong>Sources:</strong>
+            {{ (item.sources ?? []).join(', ') }}
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="loading-message" *ngIf="loading">
+      <span class="loader"></span>
+      AI Assistant is thinking...
+    </div>
+
+    <div class="error-message" *ngIf="error" role="alert">
+      {{ error }}
+    </div>
+
+    <form class="composer" (ngSubmit)="sendMessage()">
+      <textarea
+        name="message"
+        [(ngModel)]="message"
+        placeholder="Ask your question..."
+        rows="2"
+        maxlength="4000"
+        [disabled]="loading">
+      </textarea>
+
+      <div class="composer-footer">
+        <span>{{ message.length }}/4000</span>
+        <button
+          type="submit"
+          [disabled]="!message.trim() || loading || message.length > 4000">
+          {{ loading ? 'Please wait...' : 'Send' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

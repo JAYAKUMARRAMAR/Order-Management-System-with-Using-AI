@@ -32,7 +32,7 @@ public class OllamaClient {
         return chat(
                 messages,
                 properties.isThink(),
-                new OllamaGenerationOptions(properties.getNumPredict()));
+                new OllamaGenerationOptions(properties.getNumPredict(), properties.getNumCtx()));
     }
 
     public OllamaChatResponse chat(
@@ -44,27 +44,36 @@ public class OllamaClient {
         try {
             OllamaChatResponse response = restClient.post()
                     .uri("/api/chat")
-                    .body(new OllamaChatRequest(properties.getModel(), messages, false, think, options))
+                    .body(new OllamaChatRequest(
+                            properties.getModel(), messages, false, think, options))
                     .retrieve()
                     .body(OllamaChatResponse.class);
 
             if (!isValidResponse(response)) {
-                throw new OllamaClientException("Ollama returned an empty or invalid response");
+                throw new OllamaClientException(
+                        "Ollama returned an empty or invalid response");
             }
             return response;
+
         } catch (RestClientResponseException exception) {
             throw new OllamaClientException(
-                    "Ollama returned HTTP status " + exception.getStatusCode().value());
+                    "Ollama returned HTTP status "
+                            + exception.getStatusCode().value(),
+                    exception);
+
         } catch (ResourceAccessException exception) {
             if (isTimeout(exception)) {
-                throw new OllamaClientException("Ollama request timed out", exception);
+                throw new OllamaClientException(
+                        "Ollama request timed out", exception);
             }
-            throw new OllamaClientException("Ollama server is unavailable", exception);
+            throw new OllamaClientException(
+                    "Ollama server is unavailable", exception);
+
         } catch (RestClientException exception) {
-            throw new OllamaClientException("Ollama returned an invalid response");
+            throw new OllamaClientException(
+                    "Ollama returned an invalid response", exception);
         }
     }
-
     private static void validateMessages(List<OllamaMessage> messages) {
         if (messages == null || messages.isEmpty()) {
             throw new IllegalArgumentException("At least one message is required");
