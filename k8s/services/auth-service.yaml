@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: oms
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: omsdevacr2026.azurecr.io/oms-auth-service:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8090
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8090
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8090
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8090
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          env:
+            - name: DB_URL
+              value: "jdbc:mysql://mysql:3306/auth_service_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+            - name: DB_USERNAME
+              value: "oms_auth"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oms-secrets
+                  key: MYSQL_AUTH_PASSWORD
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:8084"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oms-secrets
+                  key: JWT_SECRET
+            - name: INTERNAL_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: oms-secrets
+                  key: INTERNAL_API_TOKEN
+            - name: AUTH_CORS_ALLOWED_ORIGIN
+              value: "https://oms.6b38b9738b69340001a16a94.southindia.aksapp.io"
+            - name: EMAIL_VERIFICATION_URL
+              value: "https://oms.6b38b9738b69340001a16a94.southindia.aksapp.io/auth/verify-email"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: oms
+spec:
+  type: ClusterIP
+  selector:
+    app: auth-service
+  ports:
+    - name: http
+      port: 8090
+      targetPort: 8090

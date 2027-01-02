@@ -1,0 +1,18 @@
+﻿apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oms-config
+  namespace: oms
+data:
+  MYSQL_HOST: "mysql"
+  MYSQL_PORT: "3306"
+  MONGODB_HOST: "mongodb"
+  MONGODB_PORT: "27017"
+  QDRANT_BASE_URL: "http://qdrant:6333"
+  OLLAMA_BASE_URL: "http://ollama:11434"
+  OLLAMA_MODEL: "qwen3:1.7b"
+  OLLAMA_EMBEDDING_MODEL: "nomic-embed-text"
+  QDRANT_COLLECTION_NAME: "oms_documents"
+  QDRANT_VECTOR_NAME: "text"
+  QDRANT_VECTOR_SIZE: "768"
+  QDRANT_DISTANCE: "Cosine"

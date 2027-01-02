@@ -1,0 +1,57 @@
+﻿# Java / Maven build output
+**/target/
+
+# Angular / Node build output
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and JVM crash dumps
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Local database backups
+backups/database/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Temporary source and documentation backups
+**/*.bak
+**/*.backup*
+**/*-backup*
+README.backup-*.md
+
+# Local AI prompts and RAG test data
+prompt.txt
+oms-rag-test.txt
+
+# Terraform local state, providers and credentials
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan

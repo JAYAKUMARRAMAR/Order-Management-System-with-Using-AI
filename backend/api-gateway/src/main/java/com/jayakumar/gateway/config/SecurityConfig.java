@@ -62,7 +62,8 @@ public class SecurityConfig {
         ).permitAll()
 
         .pathMatchers(
-            "/actuator/health"
+            "/actuator/health",
+            "/actuator/health/**"
         ).permitAll()
 
         .pathMatchers(

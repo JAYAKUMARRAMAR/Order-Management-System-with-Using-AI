@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: oms
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      containers:
+        - name: order-service
+          image: omsdevacr2026.azurecr.io/oms-order-service:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8083
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8083
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8083
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8083
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql:3306/order_management_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "oms_order"
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: oms-secrets
+                  key: MYSQL_ORDER_PASSWORD
+            - name: PRODUCT_SERVICE_URL
+              value: "http://product-service:8081"
+            - name: INVENTORY_SERVICE_URL
+              value: "http://inventory-service:8082"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oms-secrets
+                  key: JWT_SECRET
+            - name: INVENTORY_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: oms-secrets
+                  key: INVENTORY_SERVICE_TOKEN
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: oms
+spec:
+  type: ClusterIP
+  selector:
+    app: order-service
+  ports:
+    - name: http
+      port: 8083
+      targetPort: 8083

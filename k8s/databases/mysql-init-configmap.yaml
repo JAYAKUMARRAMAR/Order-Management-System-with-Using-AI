@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-init
+  namespace: oms
+data:
+  01-create-users.sh: |
+    #!/bin/bash
+    set -e
+
+    mysql -uroot -p"$MYSQL_ROOT_PASSWORD" <<SQL
+    CREATE DATABASE IF NOT EXISTS auth_service_db;
+    CREATE DATABASE IF NOT EXISTS order_management_db;
+
+    CREATE USER IF NOT EXISTS 'oms_auth'@'%' IDENTIFIED BY '${MYSQL_AUTH_PASSWORD}';
+    CREATE USER IF NOT EXISTS 'oms_order'@'%' IDENTIFIED BY '${MYSQL_ORDER_PASSWORD}';
+
+    GRANT ALL PRIVILEGES ON auth_service_db.* TO 'oms_auth'@'%';
+    GRANT ALL PRIVILEGES ON order_management_db.* TO 'oms_order'@'%';
+
+    FLUSH PRIVILEGES;
+    SQL

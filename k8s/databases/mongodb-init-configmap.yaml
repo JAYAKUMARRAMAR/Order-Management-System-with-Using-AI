@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongodb-init
+  namespace: oms
+data:
+  01-create-app-users.js: |
+    const inventoryPassword = process.env.MONGO_INVENTORY_PASSWORD;
+    const notificationPassword = process.env.MONGO_NOTIFICATION_PASSWORD;
+
+    if (!inventoryPassword || !notificationPassword) {
+      throw new Error("MongoDB application passwords are missing");
+    }
+
+    db.getSiblingDB("order_inventory_db").createUser({
+      user: "oms_inventory",
+      pwd: inventoryPassword,
+      roles: [{ role: "readWrite", db: "order_inventory_db" }]
+    });
+
+    db.getSiblingDB("order_notification_db").createUser({
+      user: "oms_notification",
+      pwd: notificationPassword,
+      roles: [{ role: "readWrite", db: "order_notification_db" }]
+    });

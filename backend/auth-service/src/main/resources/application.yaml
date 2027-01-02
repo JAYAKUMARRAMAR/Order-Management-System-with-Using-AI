@@ -34,3 +34,9 @@ auth:
 internal:
   api:
     token: ${INTERNAL_API_TOKEN:}
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true

@@ -1,0 +1,7 @@
+subscription_id    = "YOUR-AZURE-SUBSCRIPTION-ID"
+location           = "southindia"
+resource_group_name = "rg-oms-dev-southindia"
+acr_name            = "omsdevacr2026"
+aks_cluster_name    = "aks-oms-dev"
+node_vm_size        = "Standard_D4s_v6"
+node_count          = 2

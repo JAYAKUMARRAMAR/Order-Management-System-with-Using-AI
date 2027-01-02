@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-assistant-service
+  namespace: oms
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-assistant-service
+  template:
+    metadata:
+      labels:
+        app: ai-assistant-service
+    spec:
+      containers:
+        - name: ai-assistant-service
+          image: omsdevacr2026.azurecr.io/oms-ai-assistant-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8085
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8085
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8085
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8085
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          env:
+            - name: OLLAMA_BASE_URL
+              value: "http://ollama:11434"
+            - name: OLLAMA_MODEL
+              value: "qwen3:1.7b"
+            - name: OLLAMA_EMBEDDING_MODEL
+              value: "nomic-embed-text"
+            - name: OLLAMA_THINK
+              value: "false"
+            - name: OLLAMA_NUM_CTX
+              value: "1024"
+            - name: OLLAMA_NUM_PREDICT
+              value: "512"
+            - name: QDRANT_BASE_URL
+              value: "http://qdrant:6333"
+            - name: QDRANT_COLLECTION_NAME
+              value: "oms_documents"
+            - name: QDRANT_VECTOR_NAME
+              value: "text"
+            - name: QDRANT_VECTOR_SIZE
+              value: "768"
+            - name: QDRANT_DISTANCE
+              value: "Cosine"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oms-secrets
+                  key: JWT_SECRET
+            - name: AUTH_SERVICE_INTERNAL_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: oms-secrets
+                  key: AUTH_SERVICE_INTERNAL_API_TOKEN
+            - name: AUTH_SERVICE_BASE_URL
+              value: "http://auth-service:8090"
+
+            - name: ORDER_SERVICE_BASE_URL
+              value: "http://order-service:8083"
+
+            - name: PRODUCT_SERVICE_BASE_URL
+              value: "http://product-service:8081"
+
+            - name: INVENTORY_SERVICE_BASE_URL
+              value: "http://inventory-service:8082"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              cpu: "1"
+              memory: 1536Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-assistant-service
+  namespace: oms
+spec:
+  type: ClusterIP
+  selector:
+    app: ai-assistant-service
+  ports:
+    - name: http
+      port: 8085
+      targetPort: 8085

@@ -1,0 +1,41 @@
+﻿# Git metadata
+.git/
+.github/
+
+# Java build output
+**/target/
+
+# Angular / Node build output
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and JVM crash dumps
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+# Local backups - exclude from Docker context only
+**/*.bak
+**/*.backup*
+**/*-backup*
+
+# Local test and prompt files
+oms-rag-test.txt
+prompt.txt
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+!backend/ai-assistant-service/target/
+!backend/ai-assistant-service/target/ai-assistant-service-0.0.1-SNAPSHOT.jar
+!backend/auth-service/target/
+!backend/auth-service/target/auth-service-0.0.1-SNAPSHOT.jar
